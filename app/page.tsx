@@ -20,11 +20,11 @@ export default function Home() {
         body: JSON.stringify({ owner, repo }),
       });
       const data = await res.json();
-      if (data.success) {
-        setReleaseNotes(data.releaseNotes);
-      } else {
-        setReleaseNotes(`Error: ${data.error}`);
-      }
+     if (data.releaseNotes) {
+  setReleaseNotes(data.releaseNotes);
+} else {
+  setReleaseNotes(`Error: ${data.error || 'Failed to generate release notes'}`);
+}
     } catch (err: any) {
       setReleaseNotes(`Error: ${err.message}`);
     } finally {
