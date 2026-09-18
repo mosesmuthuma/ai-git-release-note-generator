@@ -7,6 +7,7 @@ export default function Home() {
   const [releaseNotes, setReleaseNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [tone, setTone] = useState<'professional' | 'casual' | 'technical'>('professional');
 
   const generateNotes = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -17,7 +18,7 @@ export default function Home() {
       const res = await fetch('/api/commits', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ owner, repo }),
+        body: JSON.stringify({ owner, repo, tone}),
       });
       const data = await res.json();
      if (data.releaseNotes) {
@@ -45,31 +46,46 @@ export default function Home() {
       </h1>
       <p className="text-slate-400 mb-8">Turn messy commit histories into clean, professional release notes instantly.</p>
 
-      <form onSubmit={generateNotes} className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8 w-full max-w-2xl">
-        <input
-          type="text"
-          placeholder="GitHub Owner (e.g. vercel)"
-          value={owner}
-          onChange={(e) => setOwner(e.target.value)}
-          className="bg-slate-900 border border-slate-800 px-4 py-3 rounded-lg text-sm focus:outline-none focus:border-violet-500"
-          required
-        />
-        <input
-          type="text"
-          placeholder="Repository (e.g. swr)"
-          value={repo}
-          onChange={(e) => setRepo(e.target.value)}
-          className="bg-slate-900 border border-slate-800 px-4 py-3 rounded-lg text-sm focus:outline-none focus:border-violet-500"
-          required
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          className="bg-violet-600 hover:bg-violet-700 text-white px-6 py-3 rounded-lg font-medium text-sm transition disabled:opacity-50"
-        >
-          {loading ? 'Generating...' : 'Generate Notes'}
-        </button>
-      </form>
+      <form onSubmit={generateNotes} className="grid grid-cols-1 gap-4">
+  <input
+    type="text"
+    placeholder="GitHub Owner (e.g. vercel)"
+    value={owner}
+    onChange={(e) => setOwner(e.target.value)}
+    className="bg-slate-900 border border-slate-800 px-4 py-2"
+    required
+  />
+  <input
+    type="text"
+    placeholder="Repository (e.g. swr)"
+    value={repo}
+    onChange={(e) => setRepo(e.target.value)}
+    className="bg-slate-900 border border-slate-800 px-4 py-2"
+    required
+  />
+
+  {/* 👇 DROP THE TONE SELECTOR HERE 👇 */}
+  <div className="flex flex-col gap-1">
+    <label className="text-xs text-slate-400 font-medium">Release Note Tone</label>
+    <select 
+      value={tone} 
+      onChange={(e) => setTone(e.target.value as any)}
+      className="bg-slate-900 border border-slate-800 px-4 py-2 text-slate-100 rounded"
+    >
+      <option value="professional">💼 Professional & Corporate</option>
+      <option value="casual">🎉 Casual & Emoji-Heavy</option>
+      <option value="technical">🛠️ Technical & Detailed</option>
+    </select>
+  </div>
+
+  <button
+    type="submit"
+    disabled={loading}
+    className="bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded"
+  >
+    {loading ? 'Generating...' : 'Generate Notes'}
+  </button>
+</form>
       {releaseNotes && (
         <div className="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-xl p-6 relative">
           <button
