@@ -1,69 +1,89 @@
-import Image from "next/image";
+'use client';
+import { useState } from 'react';
 
 export default function Home() {
+  const [owner, setOwner] = useState('');
+  const [repo, setRepo] = useState('');
+  const [releaseNotes, setReleaseNotes] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const generateNotes = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setCopied(false);
+    
+    try {
+      const res = await fetch('/api/commits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ owner, repo }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setReleaseNotes(data.releaseNotes);
+      } else {
+        setReleaseNotes(`Error: ${data.error}`);
+      }
+    } catch (err: any) {
+      setReleaseNotes(`Error: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(releaseNotes);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="min-h-screen bg-slate-950 text-slate-100 p-8 flex flex-col items-center">
+      <h1 className="text-3xl font-extrabold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-violet-500">
+        🚀 AI Git Release Note Generator
+      </h1>
+      <p className="text-slate-400 mb-8">Turn messy commit histories into clean, professional release notes instantly.</p>
+
+      <form onSubmit={generateNotes} className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8 w-full max-w-2xl">
+        <input
+          type="text"
+          placeholder="GitHub Owner (e.g. vercel)"
+          value={owner}
+          onChange={(e) => setOwner(e.target.value)}
+          className="bg-slate-900 border border-slate-800 px-4 py-3 rounded-lg text-sm focus:outline-none focus:border-violet-500"
+          required
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        <input
+          type="text"
+          placeholder="Repository (e.g. swr)"
+          value={repo}
+          onChange={(e) => setRepo(e.target.value)}
+          className="bg-slate-900 border border-slate-800 px-4 py-3 rounded-lg text-sm focus:outline-none focus:border-violet-500"
+          required
+        />
+        <button
+          type="submit"
+          disabled={loading}
+          className="bg-violet-600 hover:bg-violet-700 text-white px-6 py-3 rounded-lg font-medium text-sm transition disabled:opacity-50"
+        >
+          {loading ? 'Generating...' : 'Generate Notes'}
+        </button>
+      </form>
+      {releaseNotes && (
+        <div className="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-xl p-6 relative">
+          <button
+            onClick={copyToClipboard}
+            className="absolute top-4 right-4 bg-slate-800 hover:bg-slate-700 text-xs px-3 py-1.5 rounded-md font-medium text-slate-300 transition"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            {copied ? 'Copied! ✨' : 'Copy Markdown'}
+          </button>
+          <h2 className="text-lg font-bold mb-4 text-slate-200">Generated Release Notes</h2>
+          <pre className="whitespace-pre-wrap font-mono text-xs text-slate-300 bg-slate-950 p-4 rounded-lg border border-slate-900 overflow-x-auto">
+            {releaseNotes}
+          </pre>
         </div>
-      </main>
-    </div>
+      )}
+    </main>
   );
 }
