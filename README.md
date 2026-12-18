@@ -1,11 +1,7 @@
 ﻿# AI Git Release Note Generator
 
 
-\<p align="center">
-&#x20; \*\*Transform GitHub commit histories into clear, structured release notes using artificial intelligence.\*\*
-\</p>
 
----
 
 ##  Overview
 
