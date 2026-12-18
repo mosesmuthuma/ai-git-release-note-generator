@@ -1,11 +1,5 @@
 ﻿# AI Git Release Note Generator
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/AI-Powered-00D9E8?style=for-the-badge](https://img.shields.io/badge/AI-Powered-00D9E8?style=for-the-badge)" />
-&#x20; \<img src="[https://img.shields.io/badge/Next.js-Framework-000000?style=for-the-badge&logo=next.js](https://img.shields.io/badge/Next.js-Framework-000000?style=for-the-badge\&logo=next.js)" />
-&#x20; \<img src="[https://img.shields.io/badge/TypeScript-Language-3178C6?style=for-the-badge&logo=typescript](https://img.shields.io/badge/TypeScript-Language-3178C6?style=for-the-badge\&logo=typescript)" />
-&#x20; \<img src="[https://img.shields.io/badge/Google-Gemini-4285F4?style=for-the-badge&logo=google](https://img.shields.io/badge/Google-Gemini-4285F4?style=for-the-badge\&logo=google)" />
-\</p>
 
 \<p align="center">
 &#x20; \*\*Transform GitHub commit histories into clear, structured release notes using artificial intelligence.\*\*
